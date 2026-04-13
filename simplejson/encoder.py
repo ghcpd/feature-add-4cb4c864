@@ -253,7 +253,7 @@ class JSONEncoder(object):
         self.int_as_string_bitcount = int_as_string_bitcount
         self.indent_char = indent_char if indent_char is not None else ' '
         if indent is not None and not isinstance(indent, string_types):
-            indent = self.indent_char * indent
+            indent = indent * self.indent_char
         self.indent = indent
         if separators is not None:
             self.item_separator, self.key_separator = separators

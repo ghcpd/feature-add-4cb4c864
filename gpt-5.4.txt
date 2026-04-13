@@ -1,0 +1,873 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `71fac44b-689b-498f-b3a5-d0aab55270cb`  
+> - **Started:** 4/13/2026, 5:42:03 AM  
+> - **Duration:** 1m 6s  
+> - **Exported:** 4/13/2026, 5:43:09 AM  
+
+---
+
+<sub>⏱️ 1s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_2be5476c.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 5s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_2be5476c.txt.**
+
+/tmp/prompt_2be5476c.txt
+
+<details>
+<summary>72 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant code and tests, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: simplejson/simplejson
+7. - Local repo: /tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo  (read & edit files here)
+8. - Docker container: bugbash-40cea0a0  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. After upgrading simplejson to the latest version, I'm getting a TypeError when trying to pretty-print JSON with a custom indent object.
+12. 
+13. I have a wrapper class that acts like an integer (it implements `__mul__` so it can be multiplied with strings). Previously I could pass an instance of this class as the `indent` parameter to `simplejson.dumps()` and it would work fine — it would produce nicely indented JSON output just like passing a regular integer.
+14. 
+15. Now when I try the same thing, I get:
+16. 
+17. ```
+18. TypeError: can't multiply sequence by non-int of type 'MyIndent'
+19. ```
+20. 
+21. Here's roughly what I'm doing:
+22. 
+23. ```python
+24. import simplejson as json
+25. 
+26. class MyIndent:
+27.     def __init__(self, n):
+28.         self._n = n
+29.     def __mul__(self, other):
+30.         return self._n * other
+31. 
+32. result = json.dumps([1, 2, 3], indent=MyIndent(4))
+33. ```
+34. 
+35. This used to work perfectly and would give me the same output as `indent=4`. Now it crashes immediately.
+36. 
+37. I'm on Python 3.11, Linux x86_64. I installed simplejson via pip. I wonder if maybe something changed in how Python handles multiplication of strings with custom objects? Or maybe there was some internal refactoring of the indentation logic?
+38. 
+39. This is blocking my application because I use these wrapper objects in several places for configurable formatting. Regular integer indent values still work fine — it's only the custom object that breaks.
+40. 
+41. ## Setup (if needed)
+42. ```bash
+43. docker exec bugbash-40cea0a0 bash -c "cd /repo && pip install -e ."
+44. ```
+45. 
+46. ## Testing
+47. Files are bind-mounted — edits in /tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo are immediately visible
+48. in the container. No sync step is needed.
+49. ```bash
+50. docker exec bugbash-40cea0a0 bash -c "cd /repo && python3 -m pytest simplejson/tests/test_dump.py::TestDump::test_indent_unknown_type_acceptance -xvs"
+51. ```
+52. 
+53. ## Workflow
+54. 1. **Explore**: Read and explore the local repo at /tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo.
+55. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+56. 3. **Write a Verification Test**: Write a small focused test that reproduces the bug.
+57.    - The test should FAIL on the current code and PASS after your fix.
+58.    - Run the test to confirm it fails.
+59. 4. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo.
+60. 5. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+61.    docker exec bugbash-40cea0a0 bash -c "cd /repo && python3 -m pytest simplejson/tests/test_dump.py::TestDump::test_indent_unknown_type_acceptance -xvs"
+62. 6. **Iterate** until all tests pass.
+63. 7. **Remove Your Verification Test**: Revert ALL test changes.
+64.    Use `git checkout -- <test_file>` in /tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo to revert each test file.
+65. 8. **Final Patch**: Run `cd /tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo && git diff` to output the final patch
+66.    (bug fix only, no test additions).
+67. 
+68. IMPORTANT:
+69. - Only modify files necessary to fix the bug.
+70. - The verification test is for development only — remove it before the final patch.
+71. - Ensure ALL existing tests still pass.
+72.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 15s</sub>
+
+### 💬 Copilot
+
+I’ve got the task and I’m tracing the indent handling now. Next I’m checking the encoder path and the existing dump tests to reproduce the regression cleanly.
+
+---
+
+<sub>⏱️ 15s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "indent",
+  "path": "/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson",
+  "glob": "*.py",
+  "output_mode": "content",
+  "-n": true,
+  "head_limit": 200
+}
+```
+
+</details>
+
+<details>
+<summary>101 lines</summary>
+
+```
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/tool.py:37:        json.dump(obj, outfile, sort_keys=True, indent='    ', use_decimal=True)
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/__init__.py:40:    >>> print(json.dumps({'4': 5, '6': 7}, sort_keys=True, indent='    '))
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/__init__.py:159:         allow_nan=False, cls=None, indent=None, separators=None,
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/__init__.py:164:         iterable_as_array=False, indent_char=None, **kw):
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/__init__.py:182:    If *indent* is a string, then JSON array elements and object members
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/__init__.py:187:    If specified, *indent_char* is the character used for indentation when
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/__init__.py:188:    *indent* is given as an integer. The default is a single space (``' '``).
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/__init__.py:189:    For example, ``indent=1, indent_char='\\t'`` produces single-tab
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/__init__.py:190:    indentation per nesting level.
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/__init__.py:194:    if *indent* is ``None`` and ``(',', ': ')`` otherwise.  To get the most
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/__init__.py:253:        cls is None and indent is None and separators is None and
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/__init__.py:259:        and indent_char is None
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/__init__.py:267:            check_circular=check_circular, allow_nan=allow_nan, indent=indent,
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/__init__.py:279:            indent_char=indent_char,
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/__init__.py:288:          allow_nan=False, cls=None, indent=None, separators=None,
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/__init__.py:293:          iterable_as_array=False, indent_char=None, **kw):
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/__init__.py:314:    If ``indent`` is a string, then JSON array elements and object members
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/__init__.py:321:    If specified, *indent_char* is the character used for indentation when
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/__init__.py:322:    *indent* is given as an integer. The default is a single space (``' '``).
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/__init__.py:323:    For example, ``indent=1, indent_char='\\t'`` produces single-tab
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/__init__.py:324:    indentation per nesting level.
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/__init__.py:328:    if *indent* is ``None`` and ``(',', ': ')`` otherwise.  To get the most
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/__init__.py:386:        cls is None and indent is None and separators is None and
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/__init__.py:392:        and indent_char is None
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/__init__.py:400:        check_circular=check_circular, allow_nan=allow_nan, indent=indent,
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/__init__.py:412:        indent_char=indent_char,
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/encoder.py:147:                 indent=None, separators=None, encoding='utf-8', default=None,
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/encoder.py:152:                 indent_char=None):
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/encoder.py:178:        If indent is a string, then JSON array elements and object members
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/encoder.py:185:        If specified, *indent_char* is the character used for indentation
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/encoder.py:186:        when *indent* is given as an integer. The default is a single space
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/encoder.py:187:        (``' '``). For example, ``indent=1, indent_char='\\t'`` produces
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/encoder.py:188:        single-tab indentation.
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/encoder.py:191:        tuple.  The default is (', ', ': ') if *indent* is ``None`` and
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/encoder.py:254:        self.indent_char = indent_char if indent_char is not None else ' '
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/encoder.py:255:        if indent is not None and not isinstance(indent, string_types):
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/encoder.py:256:            indent = self.indent_char * indent
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/encoder.py:257:        self.indent = indent
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/encoder.py:260:        elif indent is not None:
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/encoder.py:370:        if (c_make_encoder is not None and self.indent is None):
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/encoder.py:372:                markers, self.default, _encoder, self.indent,
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/encoder.py:381:                markers, self.default, _encoder, self.indent, floatstr,
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/encoder.py:431:def _make_iterencode(markers, _default, _encoder, _indent, _floatstr,
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/encoder.py:491:    def _iterencode_list(lst, _current_indent_level):
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/encoder.py:501:        if _indent is not None:
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/encoder.py:502:            _current_indent_level += 1
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/encoder.py:503:            newline_indent = '\n' + (_indent * _current_indent_level)
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/encoder.py:504:            separator = _item_separator + newline_indent
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/encoder.py:505:            buf += newline_indent
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/encoder.py:507:            newline_indent = None
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/encoder.py:537:                    chunks = _iterencode(for_json[0], _current_indent_level)
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/encoder.py:539:                    chunks = _iterencode_list(value, _current_indent_level)
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/encoder.py:547:                                                  _current_indent_level)
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/encoder.py:549:                        chunks = _iterencode_list(value, _current_indent_level)
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/encoder.py:551:                        chunks = _iterencode_dict(value, _current_indent_level)
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/encoder.py:553:                        chunks = _iterencode(value, _current_indent_level)
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/encoder.py:560:            if newline_indent is not None:
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/encoder.py:561:                _current_indent_level -= 1
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/encoder.py:562:                yield '\n' + (_indent * _current_indent_level)
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/encoder.py:594:    def _iterencode_dict(dct, _current_indent_level):
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/encoder.py:604:        if _indent is not None:
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/encoder.py:605:            _current_indent_level += 1
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/encoder.py:606:            newline_indent = '\n' + (_indent * _current_indent_level)
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/encoder.py:607:            item_separator = _item_separator + newline_indent
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/encoder.py:608:            yield newline_indent
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/encoder.py:610:            newline_indent = None
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/encoder.py:661:                    chunks = _iterencode(for_json[0], _current_indent_level)
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/encoder.py:663:                    chunks = _iterencode_list(value, _current_indent_level)
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/encoder.py:671:                                                  _current_indent_level)
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/encoder.py:673:                        chunks = _iterencode_list(value, _current_indent_level)
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/encoder.py:675:                        chunks = _iterencode_dict(value, _current_indent_level)
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/encoder.py:677:                        chunks = _iterencode(value, _current_indent_level)
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/encoder.py:680:        if newline_indent is not None:
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/encoder.py:681:            _current_indent_level -= 1
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/encoder.py:682:            yield '\n' + (_indent * _current_indent_level)
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/encoder.py:687:    def _iterencode(o, _current_indent_level):
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/encoder.py:707:                for chunk in _iterencode(for_json[0], _current_indent_level):
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/encoder.py:710:                for chunk in _iterencode_list(o, _current_indent_level):
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/encoder.py:718:                    for chunk in _iterencode_dict(dct, _current_indent_level):
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/encoder.py:721:                    for chunk in _iterencode_list(o, _current_indent_level):
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/encoder.py:724:                    for chunk in _iterencode_dict(o, _current_indent_level):
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/encoder.py:736:                        for chunk in _iterencode_list(o, _current_indent_level):
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/encoder.py:745:                    for chunk in _iterencode(o, _current_indent_level):
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/tests/test_indent.py:8:    def test_indent(self):
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/tests/test_indent.py:36:        d2 = json.dumps(h, indent='\t', sort_keys=True, separators=(',', ': '))
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/tests/test_indent.py:37:        d3 = json.dumps(h, indent='  ', sort_keys=True, separators=(',', ': '))
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/tests/test_indent.py:38:        d4 = json.dumps(h, indent=2, sort_keys=True, separators=(',', ': '))
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/tests/test_indent.py:56:    def test_indent0(self):
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/tests/test_indent.py:58:        def check(indent, expected):
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/tests/test_indent.py:59:            d1 = json.dumps(h, indent=indent)
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/tests/test_indent.py:63:            json.dump(h, sio, indent=indent)
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/tests/test_indent.py:66:        # indent=0 should emit newlines
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/tests/test_indent.py:68:        # indent=None is more compact
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/tests/test_indent.py:78:            json.dumps(lst, indent=0, separators=(', ', ': ')))
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/tests/test_indent.py:82:            json.dumps(lst, indent=0, separators=(',', ': ')))
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/tests/test_indent.py:86:            json.dumps(lst, indent=0))
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/tests/test_separators.py:35:        d2 = json.dumps(h, indent='  ', sort_keys=True, separators=(' ,', ' : '))
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/tests/test_iterable.py:25:            for opts in [{}, {'indent': 2}]:
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/tests/test_dump.py:99:    def test_indent_unknown_type_acceptance(self):
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/tests/test_dump.py:103:        The indent parameter should accept any type which pretends to be
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/tests/test_dump.py:136:        s = json.dumps([0, 1, 2], indent=AwesomeInt(3))
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 15s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/tests**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "indent",
+  "path": "/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/tests",
+  "glob": "*.py",
+  "output_mode": "content",
+  "-n": true,
+  "head_limit": 200
+}
+```
+
+</details>
+
+<details>
+<summary>18 lines</summary>
+
+```
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/tests/test_indent.py:8:    def test_indent(self):
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/tests/test_indent.py:36:        d2 = json.dumps(h, indent='\t', sort_keys=True, separators=(',', ': '))
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/tests/test_indent.py:37:        d3 = json.dumps(h, indent='  ', sort_keys=True, separators=(',', ': '))
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/tests/test_indent.py:38:        d4 = json.dumps(h, indent=2, sort_keys=True, separators=(',', ': '))
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/tests/test_indent.py:56:    def test_indent0(self):
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/tests/test_indent.py:58:        def check(indent, expected):
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/tests/test_indent.py:59:            d1 = json.dumps(h, indent=indent)
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/tests/test_indent.py:63:            json.dump(h, sio, indent=indent)
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/tests/test_indent.py:66:        # indent=0 should emit newlines
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/tests/test_indent.py:68:        # indent=None is more compact
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/tests/test_indent.py:78:            json.dumps(lst, indent=0, separators=(', ', ': ')))
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/tests/test_indent.py:82:            json.dumps(lst, indent=0, separators=(',', ': ')))
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/tests/test_indent.py:86:            json.dumps(lst, indent=0))
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/tests/test_iterable.py:25:            for opts in [{}, {'indent': 2}]:
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/tests/test_dump.py:99:    def test_indent_unknown_type_acceptance(self):
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/tests/test_dump.py:103:        The indent parameter should accept any type which pretends to be
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/tests/test_dump.py:136:        s = json.dumps([0, 1, 2], indent=AwesomeInt(3))
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/tests/test_separators.py:35:        d2 = json.dumps(h, indent='  ', sort_keys=True, separators=(' ,', ' : '))
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 19s</sub>
+
+### 💬 Copilot
+
+There’s already a focused regression test in the suite, which is a good sign: I’m reading that and the encoder constructor side by side to isolate the exact behavior change before patching.
+
+---
+
+<sub>⏱️ 19s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/tests/test_dump.py.**
+
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/tests/test_dump.py (lines 90-150)
+
+<details>
+<summary>61 lines</summary>
+
+```
+90. 
+91.     def test_ordered_dict(self):
+92.         # http://bugs.python.org/issue6105
+93.         items = [('one', 1), ('two', 2), ('three', 3), ('four', 4), ('five', 5)]
+94.         s = json.dumps(json.OrderedDict(items))
+95.         self.assertEqual(
+96.             s,
+97.             '{"one": 1, "two": 2, "three": 3, "four": 4, "five": 5}')
+98. 
+99.     def test_indent_unknown_type_acceptance(self):
+100.         """
+101.         A test against the regression mentioned at `github issue 29`_.
+102. 
+103.         The indent parameter should accept any type which pretends to be
+104.         an instance of int or long when it comes to being multiplied by
+105.         strings, even if it is not actually an int or long, for
+106.         backwards compatibility.
+107. 
+108.         .. _github issue 29:
+109.            http://github.com/simplejson/simplejson/issue/29
+110.         """
+111. 
+112.         class AwesomeInt(object):
+113.             """An awesome reimplementation of integers"""
+114. 
+115.             def __init__(self, *args, **kwargs):
+116.                 if len(args) > 0:
+117.                     # [construct from literals, objects, etc.]
+118.                     # ...
+119. 
+120.                     # Finally, if args[0] is an integer, store it
+121.                     if isinstance(args[0], int):
+122.                         self._int = args[0]
+123. 
+124.             # [various methods]
+125. 
+126.             def __mul__(self, other):
+127.                 # [various ways to multiply AwesomeInt objects]
+128.                 # ... finally, if the right-hand operand is not awesome enough,
+129.                 # try to do a normal integer multiplication
+130.                 if hasattr(self, '_int'):
+131.                     return self._int * other
+132.                 else:
+133.                     raise NotImplementedError("To do non-awesome things with"
+134.                         " this object, please construct it from an integer!")
+135. 
+136.         s = json.dumps([0, 1, 2], indent=AwesomeInt(3))
+137.         self.assertEqual(s, '[\n   0,\n   1,\n   2\n]')
+138. 
+139.     def test_accumulator(self):
+140.         # the C API uses an accumulator that collects after 100,000 appends
+141.         lst = [0] * 100000
+142.         self.assertEqual(json.loads(json.dumps(lst)), lst)
+143. 
+144.     def test_sort_keys(self):
+145.         # https://github.com/simplejson/simplejson/issues/106
+146.         for num_keys in range(2, 32):
+147.             p = dict((str(x), x) for x in range(num_keys))
+148.             sio = StringIO()
+149.             json.dump(p, sio, sort_keys=True)
+150.             self.assertEqual(sio.getvalue(), json.dumps(p, sort_keys=True))
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 19s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/encoder.py.**
+
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/encoder.py (lines 230-275)
+
+<details>
+<summary>46 lines</summary>
+
+```
+230.         method will use the return value of that method for encoding as JSON
+231.         instead of the object.
+232. 
+233.         If *ignore_nan* is true (default: ``False``), then out of range
+234.         :class:`float` values (``nan``, ``inf``, ``-inf``) will be serialized
+235.         as ``null`` in compliance with the ECMA-262 specification. If true,
+236.         this will override *allow_nan*.
+237. 
+238.         """
+239. 
+240.         self.skipkeys = skipkeys
+241.         self.ensure_ascii = ensure_ascii
+242.         self.check_circular = check_circular
+243.         self.allow_nan = allow_nan
+244.         self.sort_keys = sort_keys
+245.         self.use_decimal = use_decimal
+246.         self.namedtuple_as_object = namedtuple_as_object
+247.         self.tuple_as_array = tuple_as_array
+248.         self.iterable_as_array = iterable_as_array
+249.         self.bigint_as_string = bigint_as_string
+250.         self.item_sort_key = item_sort_key
+251.         self.for_json = for_json
+252.         self.ignore_nan = ignore_nan
+253.         self.int_as_string_bitcount = int_as_string_bitcount
+254.         self.indent_char = indent_char if indent_char is not None else ' '
+255.         if indent is not None and not isinstance(indent, string_types):
+256.             indent = self.indent_char * indent
+257.         self.indent = indent
+258.         if separators is not None:
+259.             self.item_separator, self.key_separator = separators
+260.         elif indent is not None:
+261.             self.item_separator = ','
+262.         if default is not None:
+263.             self.default = default
+264.         self.encoding = encoding
+265. 
+266.     def default(self, o):
+267.         """Implement this method in a subclass such that it returns
+268.         a serializable object for ``o``, or calls the base implementation
+269.         (to raise a ``TypeError``).
+270. 
+271.         For example, to support arbitrary iterators, you could
+272.         implement default like this::
+273. 
+274.             def default(self, o):
+275.                 try:
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 19s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/encoder.py.**
+
+/tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/encoder.py (lines 495-515)
+
+<details>
+<summary>21 lines</summary>
+
+```
+495.         if markers is not None:
+496.             markerid = id(lst)
+497.             if markerid in markers:
+498.                 raise ValueError("Circular reference detected")
+499.             markers[markerid] = lst
+500.         buf = '['
+501.         if _indent is not None:
+502.             _current_indent_level += 1
+503.             newline_indent = '\n' + (_indent * _current_indent_level)
+504.             separator = _item_separator + newline_indent
+505.             buf += newline_indent
+506.         else:
+507.             newline_indent = None
+508.             separator = _item_separator
+509.         first = True
+510.         for value in lst:
+511.             if first:
+512.                 first = False
+513.             else:
+514.                 buf = separator
+515.             if isinstance(value, string_types):
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 32s</sub>
+
+### 💬 Copilot
+
+I found the likely regression point: indentation gets normalized with `indent_char * indent`, which flips the operands and breaks wrapper objects that only implement `__mul__`. I’m adding a minimal temporary reproducer and running it against the current code before fixing that normalization step.
+
+---
+
+<sub>⏱️ 32s</sub>
+
+### ✅ `apply_patch`
+
+<details>
+<summary>Arguments</summary>
+
+```json
+"*** Begin Patch\n*** Update File: /tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/tests/test_dump.py\n@@\n     def test_indent_unknown_type_acceptance(self):\n         \"\"\"\n         A test against the regression mentioned at `github issue 29`_.\n@@\n         s = json.dumps([0, 1, 2], indent=AwesomeInt(3))\n         self.assertEqual(s, '[\\n   0,\\n   1,\\n   2\\n]')\n+\n+    def test_indent_unknown_type_with_custom_indent_char(self):\n+        class AwesomeIndent(object):\n+            def __init__(self, value):\n+                self.value = value\n+\n+            def __mul__(self, other):\n+                return self.value * other\n+\n+        s = json.dumps([0, 1], indent=AwesomeIndent(2), indent_char='\\t')\n+        self.assertEqual(s, '[\\n\\t\\t0,\\n\\t\\t1\\n]')\n*** End Patch\n"
+```
+
+</details>
+
+```
+Modified 1 file(s): /tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/tests/test_dump.py
+```
+
+
+---
+
+<sub>⏱️ 35s</sub>
+
+### ✅ `bash`
+
+**Run temporary failing indent test**
+
+$ docker exec bugbash-40cea0a0 bash -lc 'cd /repo && python3 -m pytest simplejson/tests/test_dump.py::TestDump::test_indent_unknown_type_with_custom_indent_char -xvs'
+
+<details>
+<summary>129 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.11.15, pytest-9.0.3, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+collecting ... collected 1 item
+
+simplejson/tests/test_dump.py::TestDump::test_indent_unknown_type_with_custom_indent_char FAILED
+
+=================================== FAILURES ===================================
+__________ TestDump.test_indent_unknown_type_with_custom_indent_char ___________
+
+self = <simplejson.tests.test_dump.TestDump testMethod=test_indent_unknown_type_with_custom_indent_char>
+
+    def test_indent_unknown_type_with_custom_indent_char(self):
+        class AwesomeIndent(object):
+            def __init__(self, value):
+                self.value = value
+    
+            def __mul__(self, other):
+                return self.value * other
+    
+>       s = json.dumps([0, 1], indent=AwesomeIndent(2), indent_char='\t')
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+simplejson/tests/test_dump.py:147: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+simplejson/__init__.py:398: in dumps
+    return cls(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <simplejson.encoder.JSONEncoder object at 0x71734e4b5750>
+skipkeys = False, ensure_ascii = True, check_circular = True, allow_nan = False
+sort_keys = False
+indent = <simplejson.tests.test_dump.TestDump.test_indent_unknown_type_with_custom_indent_char.<locals>.AwesomeIndent object at 0x71734e4b5710>
+separators = None, encoding = 'utf-8', default = None, use_decimal = True
+namedtuple_as_object = True, tuple_as_array = True, bigint_as_string = False
+item_sort_key = None, for_json = False, ignore_nan = False
+int_as_string_bitcount = None, iterable_as_array = False, indent_char = '\t'
+
+    def __init__(self, skipkeys=False, ensure_ascii=True,
+                 check_circular=True, allow_nan=False, sort_keys=False,
+                 indent=None, separators=None, encoding='utf-8', default=None,
+                 use_decimal=True, namedtuple_as_object=True,
+                 tuple_as_array=True, bigint_as_string=False,
+                 item_sort_key=None, for_json=False, ignore_nan=False,
+                 int_as_string_bitcount=None, iterable_as_array=False,
+                 indent_char=None):
+        """Constructor for JSONEncoder, with sensible defaults.
+    
+        If skipkeys is false, then it is a TypeError to attempt
+        encoding of keys that are not str, int, long, float or None.  If
+        skipkeys is True, such items are simply skipped.
+    
+        If ensure_ascii is true, the output is guaranteed to be str
+        objects with all incoming unicode characters escaped.  If
+        ensure_ascii is false, the output will be unicode object.
+    
+        If check_circular is true, then lists, dicts, and custom encoded
+        objects will be checked for circular references during encoding to
+        prevent an infinite recursion (which would cause an OverflowError).
+        Otherwise, no such check takes place.
+    
+        If allow_nan is true (default: False), then out of range float
+        values (nan, inf, -inf) will be serialized to
+        their JavaScript equivalents (NaN, Infinity, -Infinity)
+        instead of raising a ValueError. See
+        ignore_nan for ECMA-262 compliant behavior.
+    
+        If sort_keys is true, then the output of dictionaries will be
+        sorted by key; this is useful for regression tests to ensure
+        that JSON serializations can be compared on a day-to-day basis.
+    
+        If indent is a string, then JSON array elements and object members
+        will be pretty-printed with a newline followed by that string repeated
+        for each level of nesting. ``None`` (the default) selects the most compact
+        representation without any newlines. For backwards compatibility with
+        versions of simplejson earlier than 2.1.0, an integer is also accepted
+        and is converted to a string with that many spaces.
+    
+        If specified, *indent_char* is the character used for indentation
+        when *indent* is given as an integer. The default is a single space
+        (``' '``). For example, ``indent=1, indent_char='\\t'`` produces
+        single-tab indentation.
+    
+        If specified, separators should be an (item_separator, key_separator)
+        tuple.  The default is (', ', ': ') if *indent* is ``None`` and
+        (',', ': ') otherwise.  To get the most compact JSON representation,
+        you should specify (',', ':') to eliminate whitespace.
+    
+        If specified, default is a function that gets called for objects
+        that can't otherwise be serialized.  It should return a JSON encodable
+        version of the object or raise a ``TypeError``.
+    
+        If encoding is not None, then all input strings will be
+        transformed into unicode using that encoding prior to JSON-encoding.
+        The default is UTF-8.
+    
+        If use_decimal is true (default: ``True``), ``decimal.Decimal`` will
+        be supported directly by the encoder. For the inverse, decode JSON
+        with ``parse_float=decimal.Decimal``.
+    
+        If namedtuple_as_object is true (the default), objects with
+        ``_asdict()`` methods will be encoded as JSON objects.
+    
+        If tuple_as_array is true (the default), tuple (and subclasses) will
+        be encoded as JSON arrays.
+    
+        If *iterable_as_array* is true (default: ``False``),
+        any object not in the above table that implements ``__iter__()``
+        will be encoded as a JSON array.
+    
+        If bigint_as_string is true (not the default), ints 2**53 and higher
+        or lower than -2**53 will be encoded as strings. This is to avoid the
+        rounding that happens in Javascript otherwise.
+    
+        If int_as_string_bitcount is a positive number (n), then int of size
+        greater than or equal to 2**n or lower than or equal to -2**n will be
+        encoded as strings.
+    
+        If specified, item_sort_key is a callable used to sort the items in
+        each dictionary. This is useful if you want to sort items other than
+        in alphabetical order by key.
+    
+        If for_json is true (not the default), objects with a ``for_json()``
+        method will use the return value of that method for encoding as JSON
+        instead of the object.
+    
+        If *ignore_nan* is true (default: ``False``), then out of range
+        :class:`float` values (``nan``, ``inf``, ``-inf``) will be serialized
+        as ``null`` in compliance with the ECMA-262 specification. If true,
+        this will override *allow_nan*.
+    
+        """
+    
+        self.skipkeys = skipkeys
+        self.ensure_ascii = ensure_ascii
+        self.check_circular = check_circular
+        self.allow_nan = allow_nan
+        self.sort_keys = sort_keys
+        self.use_decimal = use_decimal
+        self.namedtuple_as_object = namedtuple_as_object
+        self.tuple_as_array = tuple_as_array
+        self.iterable_as_array = iterable_as_array
+        self.bigint_as_string = bigint_as_string
+        self.item_sort_key = item_sort_key
+        self.for_json = for_json
+        self.ignore_nan = ignore_nan
+        self.int_as_string_bitcount = int_as_string_bitcount
+        self.indent_char = indent_char if indent_char is not None else ' '
+        if indent is not None and not isinstance(indent, string_types):
+>           indent = self.indent_char * indent
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: can't multiply sequence by non-int of type 'AwesomeIndent'
+
+simplejson/encoder.py:256: TypeError
+=========================== short test summary info ============================
+FAILED simplejson/tests/test_dump.py::TestDump::test_indent_unknown_type_with_custom_indent_char
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+============================== 1 failed in 0.06s ===============================
+<exited with exit code 1>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 39s</sub>
+
+### 💬 Copilot
+
+The failure matches the hypothesis exactly: the constructor is doing left-side string multiplication. I’m swapping that normalization to preserve the long-standing “int-like object” behavior without changing the rest of the indent machinery.
+
+---
+
+<sub>⏱️ 39s</sub>
+
+### ✅ `apply_patch`
+
+<details>
+<summary>Arguments</summary>
+
+```json
+"*** Begin Patch\n*** Update File: /tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/encoder.py\n@@\n-        if indent is not None and not isinstance(indent, string_types):\n-            indent = self.indent_char * indent\n+        if indent is not None and not isinstance(indent, string_types):\n+            indent = indent * self.indent_char\n*** End Patch\n"
+```
+
+</details>
+
+```
+Modified 1 file(s): /tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo/simplejson/encoder.py
+```
+
+
+---
+
+<sub>⏱️ 47s</sub>
+
+### ✅ `bash`
+
+**Run indent regression tests in container**
+
+$ docker exec bugbash-40cea0a0 bash -lc 'cd /repo && python3 -m pytest simplejson/tests/test_dump.py::TestDump::test_indent_unknown_type_with_custom_indent_char simplejson/tests/test_dump.py::TestDump::test_indent_unknown_type_acceptance -xvs'
+
+<details>
+<summary>9 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.11.15, pytest-9.0.3, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+collecting ... collected 2 items
+
+simplejson/tests/test_dump.py::TestDump::test_indent_unknown_type_with_custom_indent_char PASSED
+simplejson/tests/test_dump.py::TestDump::test_indent_unknown_type_acceptance PASSED
+
+============================== 2 passed in 0.02s ===============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 52s</sub>
+
+### 💬 Copilot
+
+The fix is holding with the temporary reproducer, so I’m cleaning that test back out now and rerunning the real regression coverage on the final code only.
+
+---
+
+<sub>⏱️ 52s</sub>
+
+### ✅ `bash`
+
+**Revert temp test and rerun target regression**
+
+$ cd /tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo && git checkout -- simplejson/tests/test_dump.py && docker exec bugbash-40cea0a0 bash -lc 'cd /repo && python3 -m pytest simplejson/tests/test_dump.py::TestDump::test_indent_unknown_type_acceptance -xvs'
+
+<details>
+<summary>8 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.11.15, pytest-9.0.3, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+collecting ... collected 1 item
+
+simplejson/tests/test_dump.py::TestDump::test_indent_unknown_type_acceptance PASSED
+
+============================== 1 passed in 0.02s ===============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 56s</sub>
+
+### 💬 Copilot
+
+I’ve restored the test file and confirmed the built-in regression still passes. I’m running the full suite once so the final patch is just the encoder change.
+
+---
+
+<sub>⏱️ 57s</sub>
+
+### ✅ `bash`
+
+**Run full test suite in container**
+
+$ docker exec bugbash-40cea0a0 bash -lc 'cd /repo && python3 -m pytest -q'
+
+```
+........................................................................ [ 46%]
+........................................................................ [ 93%]
+..........                                                               [100%]
+154 passed in 0.52s
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 1m 1s</sub>
+
+### ✅ `bash`
+
+**Show final git diff**
+
+$ cd /tmp/bugbash_feature-add-4cb4c864_gpt-5.4_0v9wbfpx/repo && git --no-pager diff
+
+<details>
+<summary>14 lines</summary>
+
+```diff
+diff --git a/simplejson/encoder.py b/simplejson/encoder.py
+index 8cf81a9..0d4d209 100644
+--- a/simplejson/encoder.py
++++ b/simplejson/encoder.py
+@@ -253,7 +253,7 @@ class JSONEncoder(object):
+         self.int_as_string_bitcount = int_as_string_bitcount
+         self.indent_char = indent_char if indent_char is not None else ' '
+         if indent is not None and not isinstance(indent, string_types):
+-            indent = self.indent_char * indent
++            indent = indent * self.indent_char
+         self.indent = indent
+         if separators is not None:
+             self.item_separator, self.key_separator = separators
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 6s</sub>
+
+### 💬 Copilot
+
+Fixed the regression in `simplejson/encoder.py` by restoring indent normalization to multiply from the custom indent object side:
+
+```diff
+-            indent = self.indent_char * indent
++            indent = indent * self.indent_char
+```
+
+That preserves support for int-like wrapper objects implementing `__mul__`, including with custom `indent_char`, and the final patch contains only this bug fix.
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>
