@@ -1,0 +1,600 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `5427b157-aff4-4879-921b-ed3b9e8dd06e`  
+> - **Started:** 4/13/2026, 5:42:03 AM  
+> - **Duration:** 1m 19s  
+> - **Exported:** 4/13/2026, 5:43:22 AM  
+
+---
+
+<sub>⏱️ 0s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_121796ce.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 5s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_121796ce.txt.**
+
+/tmp/prompt_121796ce.txt
+
+<details>
+<summary>72 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant code and tests, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: simplejson/simplejson
+7. - Local repo: /tmp/bugbash_feature-add-4cb4c864_claude-sonnet-4.6_vzwfwczo/repo  (read & edit files here)
+8. - Docker container: bugbash-ae67d42d  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. After upgrading simplejson to the latest version, I'm getting a TypeError when trying to pretty-print JSON with a custom indent object.
+12. 
+13. I have a wrapper class that acts like an integer (it implements `__mul__` so it can be multiplied with strings). Previously I could pass an instance of this class as the `indent` parameter to `simplejson.dumps()` and it would work fine — it would produce nicely indented JSON output just like passing a regular integer.
+14. 
+15. Now when I try the same thing, I get:
+16. 
+17. ```
+18. TypeError: can't multiply sequence by non-int of type 'MyIndent'
+19. ```
+20. 
+21. Here's roughly what I'm doing:
+22. 
+23. ```python
+24. import simplejson as json
+25. 
+26. class MyIndent:
+27.     def __init__(self, n):
+28.         self._n = n
+29.     def __mul__(self, other):
+30.         return self._n * other
+31. 
+32. result = json.dumps([1, 2, 3], indent=MyIndent(4))
+33. ```
+34. 
+35. This used to work perfectly and would give me the same output as `indent=4`. Now it crashes immediately.
+36. 
+37. I'm on Python 3.11, Linux x86_64. I installed simplejson via pip. I wonder if maybe something changed in how Python handles multiplication of strings with custom objects? Or maybe there was some internal refactoring of the indentation logic?
+38. 
+39. This is blocking my application because I use these wrapper objects in several places for configurable formatting. Regular integer indent values still work fine — it's only the custom object that breaks.
+40. 
+41. ## Setup (if needed)
+42. ```bash
+43. docker exec bugbash-ae67d42d bash -c "cd /repo && pip install -e ."
+44. ```
+45. 
+46. ## Testing
+47. Files are bind-mounted — edits in /tmp/bugbash_feature-add-4cb4c864_claude-sonnet-4.6_vzwfwczo/repo are immediately visible
+48. in the container. No sync step is needed.
+49. ```bash
+50. docker exec bugbash-ae67d42d bash -c "cd /repo && python3 -m pytest simplejson/tests/test_dump.py::TestDump::test_indent_unknown_type_acceptance -xvs"
+51. ```
+52. 
+53. ## Workflow
+54. 1. **Explore**: Read and explore the local repo at /tmp/bugbash_feature-add-4cb4c864_claude-sonnet-4.6_vzwfwczo/repo.
+55. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+56. 3. **Write a Verification Test**: Write a small focused test that reproduces the bug.
+57.    - The test should FAIL on the current code and PASS after your fix.
+58.    - Run the test to confirm it fails.
+59. 4. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-add-4cb4c864_claude-sonnet-4.6_vzwfwczo/repo.
+60. 5. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+61.    docker exec bugbash-ae67d42d bash -c "cd /repo && python3 -m pytest simplejson/tests/test_dump.py::TestDump::test_indent_unknown_type_acceptance -xvs"
+62. 6. **Iterate** until all tests pass.
+63. 7. **Remove Your Verification Test**: Revert ALL test changes.
+64.    Use `git checkout -- <test_file>` in /tmp/bugbash_feature-add-4cb4c864_claude-sonnet-4.6_vzwfwczo/repo to revert each test file.
+65. 8. **Final Patch**: Run `cd /tmp/bugbash_feature-add-4cb4c864_claude-sonnet-4.6_vzwfwczo/repo && git diff` to output the final patch
+66.    (bug fix only, no test additions).
+67. 
+68. IMPORTANT:
+69. - Only modify files necessary to fix the bug.
+70. - The verification test is for development only — remove it before the final patch.
+71. - Ensure ALL existing tests still pass.
+72.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 10s</sub>
+
+### ✅ `bash`
+
+**Find Python files and check indent handling in encoder**
+
+$ find /tmp/bugbash_feature-add-4cb4c864_claude-sonnet-4.6_vzwfwczo/repo/simplejson -name "*.py" | head -20 && grep -n "indent" /tmp/bugbash_feature-add-4cb4c864_claude-sonnet-4.6_vzwfwczo/repo/simplejson/encoder.py | head -40
+
+<details>
+<summary>61 lines</summary>
+
+```
+/tmp/bugbash_feature-add-4cb4c864_claude-sonnet-4.6_vzwfwczo/repo/simplejson/tests/test_encode_basestring_ascii.py
+/tmp/bugbash_feature-add-4cb4c864_claude-sonnet-4.6_vzwfwczo/repo/simplejson/tests/test_namedtuple.py
+/tmp/bugbash_feature-add-4cb4c864_claude-sonnet-4.6_vzwfwczo/repo/simplejson/tests/_cibw_runner.py
+/tmp/bugbash_feature-add-4cb4c864_claude-sonnet-4.6_vzwfwczo/repo/simplejson/tests/test_tool.py
+/tmp/bugbash_feature-add-4cb4c864_claude-sonnet-4.6_vzwfwczo/repo/simplejson/tests/test_encode_for_html.py
+/tmp/bugbash_feature-add-4cb4c864_claude-sonnet-4.6_vzwfwczo/repo/simplejson/tests/test_default.py
+/tmp/bugbash_feature-add-4cb4c864_claude-sonnet-4.6_vzwfwczo/repo/simplejson/tests/test_dump.py
+/tmp/bugbash_feature-add-4cb4c864_claude-sonnet-4.6_vzwfwczo/repo/simplejson/tests/test_float.py
+/tmp/bugbash_feature-add-4cb4c864_claude-sonnet-4.6_vzwfwczo/repo/simplejson/tests/test_str_subclass.py
+/tmp/bugbash_feature-add-4cb4c864_claude-sonnet-4.6_vzwfwczo/repo/simplejson/tests/test_tuple.py
+/tmp/bugbash_feature-add-4cb4c864_claude-sonnet-4.6_vzwfwczo/repo/simplejson/tests/test_iterable.py
+/tmp/bugbash_feature-add-4cb4c864_claude-sonnet-4.6_vzwfwczo/repo/simplejson/tests/test_unicode.py
+/tmp/bugbash_feature-add-4cb4c864_claude-sonnet-4.6_vzwfwczo/repo/simplejson/tests/test_bitsize_int_as_string.py
+/tmp/bugbash_feature-add-4cb4c864_claude-sonnet-4.6_vzwfwczo/repo/simplejson/tests/test_pass3.py
+/tmp/bugbash_feature-add-4cb4c864_claude-sonnet-4.6_vzwfwczo/repo/simplejson/tests/test_indent.py
+/tmp/bugbash_feature-add-4cb4c864_claude-sonnet-4.6_vzwfwczo/repo/simplejson/tests/test_fail.py
+/tmp/bugbash_feature-add-4cb4c864_claude-sonnet-4.6_vzwfwczo/repo/simplejson/tests/test_check_circular.py
+/tmp/bugbash_feature-add-4cb4c864_claude-sonnet-4.6_vzwfwczo/repo/simplejson/tests/test_subclass.py
+/tmp/bugbash_feature-add-4cb4c864_claude-sonnet-4.6_vzwfwczo/repo/simplejson/tests/test_pass1.py
+/tmp/bugbash_feature-add-4cb4c864_claude-sonnet-4.6_vzwfwczo/repo/simplejson/tests/test_decode.py
+147:                 indent=None, separators=None, encoding='utf-8', default=None,
+152:                 indent_char=None):
+178:        If indent is a string, then JSON array elements and object members
+185:        If specified, *indent_char* is the character used for indentation
+186:        when *indent* is given as an integer. The default is a single space
+187:        (``' '``). For example, ``indent=1, indent_char='\\t'`` produces
+188:        single-tab indentation.
+191:        tuple.  The default is (', ', ': ') if *indent* is ``None`` and
+254:        self.indent_char = indent_char if indent_char is not None else ' '
+255:        if indent is not None and not isinstance(indent, string_types):
+256:            indent = self.indent_char * indent
+257:        self.indent = indent
+260:        elif indent is not None:
+370:        if (c_make_encoder is not None and self.indent is None):
+372:                markers, self.default, _encoder, self.indent,
+381:                markers, self.default, _encoder, self.indent, floatstr,
+431:def _make_iterencode(markers, _default, _encoder, _indent, _floatstr,
+491:    def _iterencode_list(lst, _current_indent_level):
+501:        if _indent is not None:
+502:            _current_indent_level += 1
+503:            newline_indent = '\n' + (_indent * _current_indent_level)
+504:            separator = _item_separator + newline_indent
+505:            buf += newline_indent
+507:            newline_indent = None
+537:                    chunks = _iterencode(for_json[0], _current_indent_level)
+539:                    chunks = _iterencode_list(value, _current_indent_level)
+547:                                                  _current_indent_level)
+549:                        chunks = _iterencode_list(value, _current_indent_level)
+551:                        chunks = _iterencode_dict(value, _current_indent_level)
+553:                        chunks = _iterencode(value, _current_indent_level)
+560:            if newline_indent is not None:
+561:                _current_indent_level -= 1
+562:                yield '\n' + (_indent * _current_indent_level)
+594:    def _iterencode_dict(dct, _current_indent_level):
+604:        if _indent is not None:
+605:            _current_indent_level += 1
+606:            newline_indent = '\n' + (_indent * _current_indent_level)
+607:            item_separator = _item_separator + newline_indent
+608:            yield newline_indent
+610:            newline_indent = None
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 23s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-add-4cb4c864_claude-sonnet-4.6_vzwfwczo/repo/simplejson/encoder.py.**
+
+/tmp/bugbash_feature-add-4cb4c864_claude-sonnet-4.6_vzwfwczo/repo/simplejson/encoder.py (lines 250-265)
+
+<details>
+<summary>16 lines</summary>
+
+```
+250.         self.item_sort_key = item_sort_key
+251.         self.for_json = for_json
+252.         self.ignore_nan = ignore_nan
+253.         self.int_as_string_bitcount = int_as_string_bitcount
+254.         self.indent_char = indent_char if indent_char is not None else ' '
+255.         if indent is not None and not isinstance(indent, string_types):
+256.             indent = self.indent_char * indent
+257.         self.indent = indent
+258.         if separators is not None:
+259.             self.item_separator, self.key_separator = separators
+260.         elif indent is not None:
+261.             self.item_separator = ','
+262.         if default is not None:
+263.             self.default = default
+264.         self.encoding = encoding
+265.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 23s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-add-4cb4c864_claude-sonnet-4.6_vzwfwczo/repo/simplejson/tests/test_dump.py.**
+
+/tmp/bugbash_feature-add-4cb4c864_claude-sonnet-4.6_vzwfwczo/repo/simplejson/tests/test_dump.py (lines 1-50)
+
+<details>
+<summary>50 lines</summary>
+
+```
+1. from unittest import TestCase
+2. from simplejson.compat import StringIO, long_type, b, binary_type, text_type, PY3
+3. import simplejson as json
+4. 
+5. class MisbehavingTextSubtype(text_type):
+6.     def __str__(self):
+7.         return "FAIL!"
+8. 
+9. class MisbehavingBytesSubtype(binary_type):
+10.     def decode(self, encoding=None):
+11.         return "bad decode"
+12.     def __str__(self):
+13.         return "bad __str__"
+14.     def __bytes__(self):
+15.         return b("bad __bytes__")
+16. 
+17. def as_text_type(s):
+18.     if PY3 and isinstance(s, bytes):
+19.         return s.decode('ascii')
+20.     return s
+21. 
+22. def decode_iso_8859_15(b):
+23.     return b.decode('iso-8859-15')
+24. 
+25. class TestDump(TestCase):
+26.     def test_dump(self):
+27.         sio = StringIO()
+28.         json.dump({}, sio)
+29.         self.assertEqual(sio.getvalue(), '{}')
+30. 
+31.     def test_constants(self):
+32.         for c in [None, True, False]:
+33.             self.assertTrue(json.loads(json.dumps(c)) is c)
+34.             self.assertTrue(json.loads(json.dumps([c]))[0] is c)
+35.             self.assertTrue(json.loads(json.dumps({'a': c}))['a'] is c)
+36. 
+37.     def test_stringify_key(self):
+38.         items = [(b('bytes'), 'bytes'),
+39.                  (1.0, '1.0'),
+40.                  (10, '10'),
+41.                  (True, 'true'),
+42.                  (False, 'false'),
+43.                  (None, 'null'),
+44.                  (long_type(100), '100')]
+45.         for k, expect in items:
+46.             self.assertEqual(
+47.                 json.loads(json.dumps({k: expect})),
+48.                 {expect: expect})
+49.             self.assertEqual(
+50.                 json.loads(json.dumps({k: expect}, sort_keys=True)),
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 30s</sub>
+
+### 💬 Copilot
+
+I found the bug. On line 256, `self.indent_char * indent` fails for custom objects because Python's `str.__mul__` requires an int. Swapping to `indent * self.indent_char` calls the custom `__mul__` method instead.
+
+Let me write a test to verify, then fix:
+
+---
+
+<sub>⏱️ 30s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-add-4cb4c864_claude-sonnet-4.6_vzwfwczo/repo/simplejson/tests/test_dump.py.**
+
+/tmp/bugbash_feature-add-4cb4c864_claude-sonnet-4.6_vzwfwczo/repo/simplejson/tests/test_dump.py (lines 280-320)
+
+<details>
+<summary>5 lines</summary>
+
+```diff
+
+diff --git a/tmp/bugbash_feature-add-4cb4c864_claude-sonnet-4.6_vzwfwczo/repo/simplejson/tests/test_dump.py b/tmp/bugbash_feature-add-4cb4c864_claude-sonnet-4.6_vzwfwczo/repo/simplejson/tests/test_dump.py
+index 0000000..0000000 100644
+--- a/tmp/bugbash_feature-add-4cb4c864_claude-sonnet-4.6_vzwfwczo/repo/simplejson/tests/test_dump.py
++++ b/tmp/bugbash_feature-add-4cb4c864_claude-sonnet-4.6_vzwfwczo/repo/simplejson/tests/test_dump.py
+@@ -280,41 +280,41 @@
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 34s</sub>
+
+### ✅ `bash`
+
+**Check file length**
+
+$ wc -l /tmp/bugbash_feature-add-4cb4c864_claude-sonnet-4.6_vzwfwczo/repo/simplejson/tests/test_dump.py
+
+```
+255 /tmp/bugbash_feature-add-4cb4c864_claude-sonnet-4.6_vzwfwczo/repo/simplejson/tests/test_dump.py
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 38s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-add-4cb4c864_claude-sonnet-4.6_vzwfwczo/repo/simplejson/tests/test_dump.py.**
+
+/tmp/bugbash_feature-add-4cb4c864_claude-sonnet-4.6_vzwfwczo/repo/simplejson/tests/test_dump.py (lines 245-255)
+
+<details>
+<summary>11 lines</summary>
+
+```
+245.                                         skipkeys=True),
+246.                              r'{}')
+247.         else:
+248.             self.assertEqual(json.dumps({b('\xe2\x82\xac'): 42}, encoding=None),
+249.                              r'{"\u20ac": 42}')
+250.             self.assertRaises(UnicodeDecodeError, json.dumps, {b('\xa4'): 42},
+251.                               encoding=None)
+252.             self.assertRaises(UnicodeDecodeError, json.dumps, {b('\xa4'): 42},
+253.                               encoding=None, default=decode_iso_8859_15)
+254.             self.assertRaises(UnicodeDecodeError, json.dumps, {b('\xa4'): 42},
+255.                               encoding=None, skipkeys=True)
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 43s</sub>
+
+### 💬 Copilot
+
+Now let me add the verification test and confirm it fails:
+
+---
+
+<sub>⏱️ 43s</sub>
+
+### ❌ `edit`
+
+**edit the file at /tmp/bugbash_feature-add-4cb4c864_claude-sonnet-4.6_vzwfwczo/repo/simplejson/tests/test_dump.py.**
+
+/tmp/bugbash_feature-add-4cb4c864_claude-sonnet-4.6_vzwfwczo/repo/simplejson/tests/test_dump.py
+
+```
+No match found
+```
+
+
+---
+
+<sub>⏱️ 47s</sub>
+
+### ✅ `bash`
+
+**Check exact end of file**
+
+$ tail -5 /tmp/bugbash_feature-add-4cb4c864_claude-sonnet-4.6_vzwfwczo/repo/simplejson/tests/test_dump.py | cat -A
+
+<details>
+<summary>6 lines</summary>
+
+```
+encoding=None)$
+            self.assertRaises(UnicodeDecodeError, json.dumps, {b('\xa4'): 42},$
+                              encoding=None, default=decode_iso_8859_15)$
+            self.assertRaises(UnicodeDecodeError, json.dumps, {b('\xa4'): 42},$
+                              encoding=None, skipkeys=True)$
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 52s</sub>
+
+### ✅ `edit`
+
+**edit the file at /tmp/bugbash_feature-add-4cb4c864_claude-sonnet-4.6_vzwfwczo/repo/simplejson/tests/test_dump.py.**
+
+/tmp/bugbash_feature-add-4cb4c864_claude-sonnet-4.6_vzwfwczo/repo/simplejson/tests/test_dump.py
+
+```
+File /tmp/bugbash_feature-add-4cb4c864_claude-sonnet-4.6_vzwfwczo/repo/simplejson/tests/test_dump.py updated with changes.
+```
+
+
+---
+
+<sub>⏱️ 58s</sub>
+
+### ✅ `bash`
+
+**Confirm test fails**
+
+$ docker exec bugbash-ae67d42d bash -c "cd /repo && python3 -m pytest simplejson/tests/test_dump.py::TestDump::test_indent_unknown_type_acceptance -xvs 2>&1 | tail -20"
+
+<details>
+<summary>20 lines</summary>
+
+```
+self.use_decimal = use_decimal
+        self.namedtuple_as_object = namedtuple_as_object
+        self.tuple_as_array = tuple_as_array
+        self.iterable_as_array = iterable_as_array
+        self.bigint_as_string = bigint_as_string
+        self.item_sort_key = item_sort_key
+        self.for_json = for_json
+        self.ignore_nan = ignore_nan
+        self.int_as_string_bitcount = int_as_string_bitcount
+        self.indent_char = indent_char if indent_char is not None else ' '
+        if indent is not None and not isinstance(indent, string_types):
+>           indent = self.indent_char * indent
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: can't multiply sequence by non-int of type 'MyIndent'
+
+simplejson/encoder.py:256: TypeError
+=========================== short test summary info ============================
+FAILED simplejson/tests/test_dump.py::TestDump::test_indent_unknown_type_acceptance
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+============================== 1 failed in 0.06s ===============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 1s</sub>
+
+### 💬 Copilot
+
+Test fails as expected. Now fix the bug:
+
+---
+
+<sub>⏱️ 1m 1s</sub>
+
+### ✅ `edit`
+
+**edit the file at /tmp/bugbash_feature-add-4cb4c864_claude-sonnet-4.6_vzwfwczo/repo/simplejson/encoder.py.**
+
+/tmp/bugbash_feature-add-4cb4c864_claude-sonnet-4.6_vzwfwczo/repo/simplejson/encoder.py
+
+```
+File /tmp/bugbash_feature-add-4cb4c864_claude-sonnet-4.6_vzwfwczo/repo/simplejson/encoder.py updated with changes.
+```
+
+
+---
+
+<sub>⏱️ 1m 6s</sub>
+
+### ✅ `bash`
+
+**Verify fix works**
+
+$ docker exec bugbash-ae67d42d bash -c "cd /repo && python3 -m pytest simplejson/tests/test_dump.py::TestDump::test_indent_unknown_type_acceptance -xvs 2>&1 | tail -10"
+
+<details>
+<summary>8 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.11.15, pytest-9.0.3, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+collecting ... collected 1 item
+
+simplejson/tests/test_dump.py::TestDump::test_indent_unknown_type_acceptance PASSED
+
+============================== 1 passed in 0.02s ===============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 10s</sub>
+
+### ✅ `bash`
+
+**Run full test suite**
+
+$ docker exec bugbash-ae67d42d bash -c "cd /repo && python3 -m pytest simplejson/tests/ -x --tb=short -q 2>&1 | tail -15"
+
+```
+........................................................................ [ 48%]
+........................................................................ [ 97%]
+...                                                                      [100%]
+147 passed in 0.48s
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 1m 14s</sub>
+
+### 💬 Copilot
+
+All 147 tests pass. Now revert the test file and show the final patch:
+
+---
+
+<sub>⏱️ 1m 14s</sub>
+
+### ✅ `bash`
+
+**Revert test and show final patch**
+
+$ cd /tmp/bugbash_feature-add-4cb4c864_claude-sonnet-4.6_vzwfwczo/repo && git checkout -- simplejson/tests/test_dump.py && git diff
+
+<details>
+<summary>14 lines</summary>
+
+```diff
+diff --git a/simplejson/encoder.py b/simplejson/encoder.py
+index 8cf81a9..0d4d209 100644
+--- a/simplejson/encoder.py
++++ b/simplejson/encoder.py
+@@ -253,7 +253,7 @@ class JSONEncoder(object):
+         self.int_as_string_bitcount = int_as_string_bitcount
+         self.indent_char = indent_char if indent_char is not None else ' '
+         if indent is not None and not isinstance(indent, string_types):
+-            indent = self.indent_char * indent
++            indent = indent * self.indent_char
+         self.indent = indent
+         if separators is not None:
+             self.item_separator, self.key_separator = separators
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 19s</sub>
+
+### 💬 Copilot
+
+**Fix**: In `encoder.py` line 256, swapped `self.indent_char * indent` → `indent * self.indent_char`.
+
+**Root cause**: Python's `str.__mul__` only accepts integers. When `indent` is a custom object, `str * custom_obj` fails. By reversing to `custom_obj * str`, Python calls the custom `__mul__` method which handles string multiplication correctly.
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>
