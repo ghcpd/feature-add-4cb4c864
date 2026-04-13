@@ -1,0 +1,71 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant code and tests, and implement the smallest correct patch.
+
+## Repository
+- Repo: simplejson/simplejson
+- Local repo: /tmp/bugbash_feature-add-4cb4c864_goldeneye_47ygda56/repo  (read & edit files here)
+- Docker container: bugbash-5232af61  (test here, repo mounted at /repo)
+
+## Problem Statement
+After upgrading simplejson to the latest version, I'm getting a TypeError when trying to pretty-print JSON with a custom indent object.
+
+I have a wrapper class that acts like an integer (it implements `__mul__` so it can be multiplied with strings). Previously I could pass an instance of this class as the `indent` parameter to `simplejson.dumps()` and it would work fine — it would produce nicely indented JSON output just like passing a regular integer.
+
+Now when I try the same thing, I get:
+
+```
+TypeError: can't multiply sequence by non-int of type 'MyIndent'
+```
+
+Here's roughly what I'm doing:
+
+```python
+import simplejson as json
+
+class MyIndent:
+    def __init__(self, n):
+        self._n = n
+    def __mul__(self, other):
+        return self._n * other
+
+result = json.dumps([1, 2, 3], indent=MyIndent(4))
+```
+
+This used to work perfectly and would give me the same output as `indent=4`. Now it crashes immediately.
+
+I'm on Python 3.11, Linux x86_64. I installed simplejson via pip. I wonder if maybe something changed in how Python handles multiplication of strings with custom objects? Or maybe there was some internal refactoring of the indentation logic?
+
+This is blocking my application because I use these wrapper objects in several places for configurable formatting. Regular integer indent values still work fine — it's only the custom object that breaks.
+
+## Setup (if needed)
+```bash
+docker exec bugbash-5232af61 bash -c "cd /repo && pip install -e ."
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_feature-add-4cb4c864_goldeneye_47ygda56/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-5232af61 bash -c "cd /repo && python3 -m pytest simplejson/tests/test_dump.py::TestDump::test_indent_unknown_type_acceptance -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the local repo at /tmp/bugbash_feature-add-4cb4c864_goldeneye_47ygda56/repo.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Write a Verification Test**: Write a small focused test that reproduces the bug.
+   - The test should FAIL on the current code and PASS after your fix.
+   - Run the test to confirm it fails.
+4. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-add-4cb4c864_goldeneye_47ygda56/repo.
+5. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-5232af61 bash -c "cd /repo && python3 -m pytest simplejson/tests/test_dump.py::TestDump::test_indent_unknown_type_acceptance -xvs"
+6. **Iterate** until all tests pass.
+7. **Remove Your Verification Test**: Revert ALL test changes.
+   Use `git checkout -- <test_file>` in /tmp/bugbash_feature-add-4cb4c864_goldeneye_47ygda56/repo to revert each test file.
+8. **Final Patch**: Run `cd /tmp/bugbash_feature-add-4cb4c864_goldeneye_47ygda56/repo && git diff` to output the final patch
+   (bug fix only, no test additions).
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- The verification test is for development only — remove it before the final patch.
+- Ensure ALL existing tests still pass.
